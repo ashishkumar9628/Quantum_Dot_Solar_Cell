@@ -1,0 +1,553 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Characterization of Quantum Dot Solar Cell — Interactive 3D Virtual Lab</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Local Vendor Libraries with CDN fallbacks -->
+    <script src="js/lib/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+        }
+    </script>
+    <script src="js/lib/OrbitControls.js"></script>
+    <script>
+        if (typeof THREE !== 'undefined' && typeof THREE.OrbitControls === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');
+        }
+    </script>
+    <script src="js/lib/GLTFLoader.js"></script>
+    <script>
+        if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>');
+        }
+    </script>
+    <script src="js/lib/chart.min.js"></script>
+    <script>
+        if (typeof Chart === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"><\/script>');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="lab-header">
+        <div class="lab-title-group">
+            <div class="lab-logo-icon">☀️</div>
+            <div class="lab-title">
+                <h1>Characterization of Quantum Dot Solar Cell</h1>
+                <p>Interactive 3D Virtual Physics Laboratory</p>
+            </div>
+        </div>
+        
+        <div class="status-pill dormant" id="status-pill">
+            <span class="status-dot"></span>
+            <span id="status-text">EXPERIMENT NOT STARTED • DORMANT</span>
+        </div>
+        
+        <div class="header-actions">
+            <button class="btn btn-primary" id="btn-start-pause">
+                <span class="btn-icon">▶</span> Start Simulation
+            </button>
+            <button class="btn btn-outline" id="btn-reset">
+                <span class="btn-icon">↺</span> Reset
+            </button>
+            <button class="btn btn-accent" id="btn-explode">
+                <span class="btn-icon">⇕</span> Explode Layers
+            </button>
+            <button class="btn btn-outline btn-sm" id="btn-fullscreen" title="Toggle Fullscreen">
+                ⛶ Fullscreen
+            </button>
+            <button class="btn btn-outline btn-sm" id="btn-vr" style="display:none;" title="WebXR VR Mode">
+                🥽 Enter VR
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Laboratory Workspace Layout -->
+    <main class="lab-main-layout">
+        
+        <!-- Left Panel: Procedure & Layer Inspector -->
+        <aside class="side-panel">
+            
+            <!-- Experiment Procedure Card -->
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title">📖 Experiment Guide</span>
+                    <span class="badge">Step <span id="step-current-num">1</span> of 10</span>
+                </div>
+                
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="step-progress-bar"></div>
+                </div>
+                
+                <div class="step-content">
+                    <div class="step-heading" id="step-title">Observe Layered Architecture</div>
+                    <div class="step-desc" id="step-desc">
+                        Inspect the five separate 3D layers of the solar cell. Notice the Sun is dormant and the bulb is off. Touch the Sun or press Start to initiate the photovoltaic reaction.
+                    </div>
+                </div>
+                
+                <div class="step-controls">
+                    <button class="btn btn-outline btn-sm" id="btn-prev-step" disabled>← Previous</button>
+                    <button class="btn btn-primary btn-sm" id="btn-next-step">Next Step →</button>
+                </div>
+            </div>
+
+            <!-- Layer Inspector Card -->
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title">🔬 Layer Inspector</span>
+                    <span class="badge" id="layer-badge">Layer 3 of 5</span>
+                </div>
+                
+                <div class="layer-quick-select">
+                    <button class="layer-btn" data-layer="0">L1 ITO</button>
+                    <button class="layer-btn" data-layer="1">L2 ZnO</button>
+                    <button class="layer-btn active" data-layer="2">L3 QD</button>
+                    <button class="layer-btn" data-layer="3">L4 HTL</button>
+                    <button class="layer-btn" data-layer="4">L5 Au</button>
+                </div>
+                
+                <div class="step-heading" id="layer-title">Quantum Dot Active Layer</div>
+                
+                <div class="layer-info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Material</div>
+                        <div class="info-val" id="layer-material">PbS / CdSe QDs</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Thickness</div>
+                        <div class="info-val" id="layer-thickness">250 nm</div>
+                    </div>
+                    <div class="info-item" style="grid-column: span 2;">
+                        <div class="info-label">Bandgap (Eg)</div>
+                        <div class="info-val" id="layer-bandgap">1.35 eV (Tunable)</div>
+                    </div>
+                </div>
+                
+                <div class="info-label" style="margin-top:8px;">Scientific Role</div>
+                <div class="layer-text-block" id="layer-role">
+                    Primary photo-active absorber layer. Quantum confinement enables bandgap tuning and multiple exciton generation (MEG).
+                </div>
+                
+                <div class="info-label" style="margin-top:8px;">Carrier Function</div>
+                <div class="layer-text-block" id="layer-function">
+                    Photon absorption, exciton generation, and charge separation at heterojunction interfaces.
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Center 3D Laboratory Canvas Stage -->
+        <section class="stage-center">
+            
+            <div id="webgl-container"></div>
+            
+            <!-- Touch the Sun Prompt Banner -->
+            <div class="sun-instruction-banner" id="sun-instruction">
+                <span class="sun-pulse-icon">☀️</span>
+                <span>Touch the Sun to Start the Experiment</span>
+            </div>
+            
+            <!-- Camera View Presets HUD -->
+            <div class="hud-top-left">
+                <button class="cam-btn active" data-cam="default">Default 3D View</button>
+                <button class="cam-btn" data-cam="solar-cell">Solar Cell</button>
+                <button class="cam-btn" data-cam="bulb">Bulb & Wires</button>
+                <button class="cam-btn" data-cam="top">Top Down</button>
+            </div>
+            
+            <!-- Particle Legend HUD -->
+            <div class="hud-bottom-left">
+                <div class="hud-title">Carrier & Circuit Legend</div>
+                <div class="legend-list">
+                    <div class="legend-item">
+                        <span class="legend-dot electron"></span>
+                        <span>Electron (e⁻) → Drift Upward to ITO</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot hole"></span>
+                        <span>Hole (h⁺) → Drift Downward to Metal</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot current"></span>
+                        <span>External Current (I) → Through Bulb</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Visual Toggles HUD -->
+            <div class="hud-bottom-right">
+                <div class="toggle-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="toggle-rays" checked> Sunlight Rays
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="toggle-carriers" checked> Carriers (e⁻/h⁺)
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="toggle-flow" checked> Wire Current
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="toggle-labels" checked> 3D Labels
+                    </label>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- Right Panel: Controls & Telemetry Readouts -->
+        <aside class="side-panel">
+            
+            <!-- Experiment Controls Card -->
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title">⚙️ Experiment Controls</span>
+                </div>
+                
+                <!-- Incident Light Intensity -->
+                <div class="control-field">
+                    <div class="control-label-row">
+                        <span>Incident Light Intensity (G)</span>
+                        <span class="control-val" id="val-irradiance">1000 W/m²</span>
+                    </div>
+                    <input type="range" id="slider-irradiance" min="100" max="1500" step="10" value="1000">
+                    <div class="preset-pills">
+                        <button class="preset-btn" data-preset="stc">1 Sun (1000)</button>
+                        <button class="preset-btn" data-preset="low-light">Low Light (300)</button>
+                        <button class="preset-btn" data-preset="high-sun">High Sun (1400)</button>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="control-field">
+                    <div class="control-label-row">
+                        <span>Cell Temperature (T)</span>
+                        <span class="control-val" id="val-temperature">25 °C</span>
+                    </div>
+                    <input type="range" id="slider-temperature" min="15" max="75" step="1" value="25">
+                    <div class="preset-pills">
+                        <button class="preset-btn" data-preset="stc">Room Temp (25°C)</button>
+                        <button class="preset-btn" data-preset="high-temp">Hot Cell (65°C)</button>
+                    </div>
+                </div>
+
+                <!-- Load Resistance -->
+                <div class="control-field">
+                    <div class="control-label-row">
+                        <span>External Load Resistance (RL)</span>
+                        <span class="control-val" id="val-load">25.0 Ω</span>
+                    </div>
+                    <input type="range" id="slider-load" min="1" max="100" step="0.5" value="25">
+                    <div style="margin-top: 8px;">
+                        <button class="btn btn-primary btn-sm" id="btn-auto-mpp" style="width:100%; justify-content:center;">
+                            ⚡ Auto-Tune to MPP (Max Power)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Photovoltaic Live Telemetry Card -->
+            <div class="panel-card">
+                <div class="card-header">
+                    <span class="card-title">📊 Live Measurements</span>
+                    <span id="telem-bulb-status"><span class="bulb-badge off">BULB OFF</span></span>
+                </div>
+                
+                <div class="telemetry-grid">
+                    <div class="telem-cell">
+                        <span class="telem-label">Irradiance (G)</span>
+                        <span class="telem-val" id="telem-irradiance">0 W/m²</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Temperature (T)</span>
+                        <span class="telem-val" id="telem-temp">25 °C</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Open-Circuit Voc</span>
+                        <span class="telem-val primary" id="telem-voc">0.000 V</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Short-Circuit Isc</span>
+                        <span class="telem-val primary" id="telem-isc">0.00 mA</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Operating Voltage (V)</span>
+                        <span class="telem-val" id="telem-vop">0.000 V</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Operating Current (I)</span>
+                        <span class="telem-val" id="telem-iop">0.00 mA</span>
+                    </div>
+                    <div class="telem-cell" style="grid-column: span 2; background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.3);">
+                        <span class="telem-label" style="color:var(--primary);">Electrical Output Power (P = V × I)</span>
+                        <span class="telem-val accent" id="telem-pop" style="font-size:1.35rem;">0.00 mW</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Peak MPP (Pmax)</span>
+                        <span class="telem-val" id="telem-pmpp">0.00 mW</span>
+                    </div>
+                    <div class="telem-cell">
+                        <span class="telem-label">Fill Factor (FF)</span>
+                        <span class="telem-val" id="telem-ff">0.000</span>
+                    </div>
+                    <div class="telem-cell" style="grid-column: span 2;">
+                        <span class="telem-label">Conversion Efficiency (η)</span>
+                        <span class="telem-val success" id="telem-efficiency">0.00 %</span>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- Bottom Scientific Dashboard & Educational Content -->
+    <section class="lab-bottom-section">
+        <div class="bottom-container">
+            
+            <!-- Tab Navigation -->
+            <nav class="tabs-nav">
+                <button class="tab-link active" onclick="switchTab('tab-charts')">📈 Scientific Curves (I–V, P–V, G, T)</button>
+                <button class="tab-link" onclick="switchTab('tab-table')">📋 Observation Data Table</button>
+                <button class="tab-link" onclick="switchTab('tab-theory')">📚 Quantum Dot Physics & Theory</button>
+            </nav>
+
+            <!-- TAB 1: Scientific Characterization Graphs -->
+            <div id="tab-charts" class="tab-pane active">
+                <div class="charts-grid">
+                    
+                    <!-- Graph 1: I-V Characteristics -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <span class="chart-title">1. I–V Characteristic Curve</span>
+                            <span class="badge">Simulated / Illustrative Data</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-iv"></canvas>
+                        </div>
+                        <div class="chart-explanation">
+                            <strong>Physics Insight:</strong> Demonstrates the photovoltaic diode relation. The intersection of the I–V curve and the dashed load line (I = V / RL) defines the actual operating current and voltage delivered to the bulb.
+                        </div>
+                    </div>
+
+                    <!-- Graph 2: P-V Characteristics -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <span class="chart-title">2. P–V Power Curve</span>
+                            <span class="badge">Simulated / Illustrative Data</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-pv"></canvas>
+                        </div>
+                        <div class="chart-explanation">
+                            <strong>Physics Insight:</strong> Power P = V × I peaks at the Maximum Power Point (MPP). Adjusting external load resistance matches impedance, maximizing energy conversion from the quantum dot absorber.
+                        </div>
+                    </div>
+
+                    <!-- Graph 3: Light Intensity vs Output Power -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <span class="chart-title">3. Irradiance vs Output Power</span>
+                            <span class="badge">Simulated / Illustrative Data</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-intensity"></canvas>
+                        </div>
+                        <div class="chart-explanation">
+                            <strong>Physics Insight:</strong> Photocurrent scales linearly with incident photon flux. Higher irradiance generates more electron-hole pairs, yielding higher electrical power.
+                        </div>
+                    </div>
+
+                    <!-- Graph 4: Temperature vs Performance -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <span class="chart-title">4. Temperature vs Performance</span>
+                            <span class="badge">Simulated / Illustrative Data</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-temp"></canvas>
+                        </div>
+                        <div class="chart-explanation">
+                            <strong>Physics Insight:</strong> Elevated temperatures increase intrinsic carrier concentration and reverse saturation current I₀, causing a negative thermal coefficient for Voc (~ -2.2 mV/°C) and lowering overall efficiency.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 2: Interactive Observation Table -->
+            <div id="tab-table" class="tab-pane">
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <div>
+                            <button class="btn btn-primary" id="btn-record-reading">
+                                📝 Record Current Reading
+                            </button>
+                            <button class="btn btn-outline" id="btn-export-csv" style="margin-left: 8px;">
+                                💾 Export to CSV
+                            </button>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btn-clear-table">
+                            🗑 Clear Table
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="lab-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Irradiance (W/m²)</th>
+                                    <th>Temp (°C)</th>
+                                    <th>RL (Ω)</th>
+                                    <th>Voc (V)</th>
+                                    <th>Isc (mA)</th>
+                                    <th>Op Voltage (V)</th>
+                                    <th>Op Current (mA)</th>
+                                    <th>Power (mW)</th>
+                                    <th>MPP Pmax (mW)</th>
+                                    <th>Fill Factor (FF)</th>
+                                    <th>Efficiency (η)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="observation-table-body">
+                                <tr id="table-empty-row">
+                                    <td colspan="12" style="text-align:center; color:var(--text-dim); padding: 24px;">
+                                        No readings recorded yet. Activate illumination and click "Record Current Reading" to log experimental data.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Scientific Theory & Working Principle -->
+            <div id="tab-theory" class="tab-pane">
+                <div class="theory-layout">
+                    
+                    <div>
+                        <!-- Aim & Apparatus -->
+                        <div class="theory-card">
+                            <h3>1. Aim of the Experiment</h3>
+                            <p>
+                                To investigate and characterize the photovoltaic performance of a <strong>Colloidal Quantum Dot Solar Cell (QDSSC)</strong> under varying conditions of incident optical irradiance, operating temperature, and external electrical load resistance, and to determine the Maximum Power Point (MPP), Fill Factor (FF), and Power Conversion Efficiency (η).
+                            </p>
+                            
+                            <h3 style="margin-top: 18px;">2. Apparatus & Virtual Components</h3>
+                            <ul style="margin-left: 20px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.8;">
+                                <li><strong>Colloidal Quantum Dot Solar Cell:</strong> 5-layer thin-film heterojunction device (ITO / ZnO / PbS-CdSe / HTL / Au).</li>
+                                <li><strong>Variable Solar Simulator:</strong> Calibrated incident spectrum (100 W/m² to 1500 W/m², AM1.5G equivalent).</li>
+                                <li><strong>Thermal Substrate Stage:</strong> Temperature-controlled thermoelectric plate (15 °C to 75 °C).</li>
+                                <li><strong>Variable External Load:</strong> Precision decade resistance box (1.0 Ω to 100.0 Ω).</li>
+                                <li><strong>Electrical Load:</strong> 3D Incandescent bulb load indicator with dynamic blackbody filament incandescence.</li>
+                                <li><strong>Digital Four-Quadrant Source-Meter:</strong> Live simultaneous measurement of V, I, P, and curve tracing.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Quantum Confinement Theory -->
+                        <div class="theory-card">
+                            <h3>3. Working Principle & Quantum Confinement</h3>
+                            <p>
+                                Quantum dots (QDs) are semiconductor nanocrystals with dimensions smaller than the Bohr exciton radius of the material (typically 2 to 10 nm). Due to three-dimensional quantum confinement of charge carriers, the electronic energy levels become discrete rather than continuous bands.
+                            </p>
+                            <p>
+                                The effective optical bandgap $E_g$ of a quantum dot can be tuned by controlling its physical radius $r$, governed by the <strong>Brus equation</strong>:
+                            </p>
+                            <div class="formula-box">
+                                Eg(QD) = Eg,bulk + (ℏ² π² / 2 m* r²) - (1.8 e² / 4 π ε₀ ε_r r)
+                            </div>
+                            <p>
+                                Where $m^*$ is the reduced exciton effective mass and $\varepsilon_r$ is the relative permittivity. This bandgap tunability allows quantum dot solar cells to absorb across broad solar spectra (visible to short-wave infrared).
+                            </p>
+
+                            <h3 style="margin-top: 18px;">4. Carrier Photogeneration & Extraction</h3>
+                            <p>
+                                <strong>Step A: Exciton Generation:</strong> Incident photons with energy $h\nu \ge E_g$ are absorbed in the active layer, exciting electrons from the valence state to the conduction state and producing bound electron-hole pairs (excitons).
+                            </p>
+                            <p>
+                                <strong>Step B: Exciton Dissociation:</strong> The built-in electric field at the heterojunction interface (between the QD layer, the n-type ZnO ETL, and the p-type HTL) dissociates the excitons into free electrons and holes.
+                            </p>
+                            <p>
+                                <strong>Step C: Selective Transport:</strong> Free electrons migrate across the conduction band of ZnO into the top transparent conductive ITO contact. Concurrently, free holes migrate across the valence band of the HTL into the bottom Au metallic contact.
+                            </p>
+                            <p>
+                                <strong>Step D: External Circuit Conduction:</strong> Extracted electrons travel through external wire 1, pass through the resistive filament of the lightbulb, dissipate electrical energy as light and heat, and return through wire 2 to recombine with collected holes at the back metal electrode.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Formulas & Calculations Sidebar -->
+                    <div>
+                        <div class="theory-card">
+                            <h3>📐 Formulas & Calculations</h3>
+                            
+                            <div class="info-label" style="margin-top:8px;">Single-Diode Characteristic</div>
+                            <div class="formula-box" style="font-size:0.85rem;">
+                                I = Iph - I₀ [exp(q(V + I Rs) / n kB T) - 1] - (V + I Rs)/Rsh
+                            </div>
+
+                            <div class="info-label" style="margin-top:8px;">Electrical Output Power</div>
+                            <div class="formula-box">
+                                P = V × I
+                            </div>
+
+                            <div class="info-label" style="margin-top:8px;">Fill Factor (FF)</div>
+                            <div class="formula-box">
+                                FF = Pmax / (Voc × Isc) = (Vmpp × Impp) / (Voc × Isc)
+                            </div>
+
+                            <div class="info-label" style="margin-top:8px;">Power Conversion Efficiency (η)</div>
+                            <div class="formula-box">
+                                η = (Pmax / Pin) × 100% = (Pmax / (G × A)) × 100%
+                            </div>
+
+                            <div class="info-label" style="margin-top:8px;">Open-Circuit Voltage Temperature Scaling</div>
+                            <div class="formula-box">
+                                dVoc / dT ≈ -2.2 mV / °C
+                            </div>
+                        </div>
+
+                        <div class="theory-card">
+                            <h3>⚠️ Precautions & Limitations</h3>
+                            <ul style="margin-left: 18px; color: var(--text-muted); font-size: 0.82rem; line-height: 1.6;">
+                                <li><strong>Air Sensitivity:</strong> PbS quantum dots are susceptible to oxidation; real cells require passivation ligands or inert atmosphere encapsulation.</li>
+                                <li><strong>Thermal Degradation:</strong> Continuous illumination at elevated temperatures increases recombination losses, lowering $V_{oc}$ and $FF$.</li>
+                                <li><strong>Contact Resistance:</strong> Series resistance ($R_s$) must be kept minimal to avoid ohmic potential drops.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Tab Switching Script -->
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            const targetPane = document.getElementById(tabId);
+            if (targetPane) targetPane.classList.add('active');
+        }
+    </script>
+
+    <!-- Application Code Modules -->
+    <script src="js/simulation.js"></script>
+    <script src="js/scene3d.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="script.js"></script>
+    <script src="js/screenshot_helper.js"></script>
+
+</body>
+</html>
