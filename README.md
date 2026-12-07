@@ -1,4 +1,4 @@
-# Characterization of Quantum Dot Solar Cell — Interactive 3D Virtual Lab
+# Characterization of Quantum Dot Solar Cell
 
 An interactive, scientific, and educational **3D Virtual Physics Laboratory** for studying the working principle and electrical characterization of a **Colloidal Quantum Dot Solar Cell (QDSSC)**.
 
@@ -88,54 +88,24 @@ Project/
 └── models/             # 3D GLTF (.glb) assets (Bulb, Sun, Wires, Layers, etc.)
 ```
 
----
 
-## 🚀 How to Run Locally
+# Introduction
 
-### Option 1: VS Code Live Server (Recommended)
-1. Open the project folder in **Visual Studio Code**.
-2. Install the **Live Server** extension (`ritwickdey.liveserver`) if not already installed.
-3. Right-click `index.html` and select **“Open with Live Server”**.
-4. The lab will launch in your default browser at `http://127.0.0.1:5500/index.html`.
+| Field | Details |
+|---|---|
+| **Discipline** | Information Technology |
+| **Lab** | Virtual Laboratory – Quantum Dot Solar Cell |
+| **Experiment** | Characterization of Quantum Dot Solar Cell |
 
-### Option 2: Python HTTP Server
-Open a terminal in the project directory and run:
-```bash
-python -m http.server 8080
-```
-Then visit `http://localhost:8080` in your web browser.
+## About the Experiment
 
-### Option 3: Node.js / npx
-```bash
-npx serve .
-```
-or
-```bash
-npx http-server -p 8080
-```
+This virtual laboratory project simulates the working and characterization of a Quantum Dot Solar Cell (QDSSC). It provides an interactive environment where users can visualize the solar cell structure, sunlight interaction, quantum dot movement, and electricity generation through a glowing bulb. It also displays important characterization parameters and graphs.
 
-### Option 4: Direct Browser Opening (Offline Fallback)
-Double-click `index.html` to open it in Chrome, Edge, or Firefox. All procedural 3D fallbacks and local cached libraries will render smoothly.
-
----
-
-## 🔬 Educational Background
-
-### Quantum Confinement in Quantum Dots
-Quantum dots are semiconductor nanocrystals whose physical radius ($r$) is smaller than the exciton Bohr radius. This confines electrons and holes in all three spatial dimensions, creating discrete atomic-like energy levels and a size-tunable bandgap governed by the Brus equation:
-
-$$E_g(r) = E_{g,\text{bulk}} + \frac{\hbar^2 \pi^2}{2 m^* r^2} - \frac{1.8 e^2}{4 \pi \varepsilon_0 \varepsilon_r r}$$
-
-### Photovoltaic Energy Conversion
-1. **Absorption & Exciton Formation:** Solar photons with energy $h\nu \ge E_g$ excite electrons into discrete conduction states.
-2. **Exciton Dissociation:** The built-in potential at the QD/ZnO heterojunction separates electron-hole pairs before geminate recombination.
-3. **Selective Extraction:** Electrons drift across the conduction band of ZnO into the top ITO electrode; holes drift across the valence band of the HTL into the bottom Au electrode.
-4. **External Power Generation:** Current flows through external wires to illuminate the lightbulb with power $P = V \times I$.
-
----
-
-## 🛠 Technology Specifications
-- **HTML5 & CSS3:** Semantic layout, glassmorphic HUD, custom sliders, responsive grid.
-- **Three.js (r128):** Complete WebGL scene with PCF soft shadow maps, ACES Filmic tone mapping, and particle emitters.
-- **OrbitControls:** 3D scene orbiting, panning, and zooming with polar constraints.
-- **Chart.js (v3.9):** High-performance reactive scientific charting with dynamic load-line and MPP markers.
+| Field | Details |
+|---|---|
+| **Name of Developer** | Ashish Kumar |
+| **Institute** | Rajkiya Engineering College, Banda |
+| **Roll Number** | 2507340130019 |
+| **Session** | 2026–27 |
+| **Department** | Information Technology |
+| **Technologies Used** | HTML, CSS, JavaScript |
