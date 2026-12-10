@@ -1,18 +1,103 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Characterization of Quantum Dot Solar Cell | Virtual Labs</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="assets/katex.min.css" />
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="bg-white text-slate-800 antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <div id="app" class="vlab-shell">
+      <!-- Top Virtual Labs Header -->
+      <header class="no-print vlab-header">
+        <div class="vlab-header-inner">
+          <button
+            type="button"
+            id="btn-toggle-sidebar"
+            class="vlab-icon-btn"
+            aria-label="Toggle Navigation Sidebar"
+            title="Toggle Navigation Sidebar"
+          >
+            <svg id="icon-sidebar-toggle" viewBox="0 0 24 24" class="icon-20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="vlab-divider"></div>
+
+          <!-- Virtual Labs Brand Logo -->
+          <div class="vlab-brand">
+            <svg viewBox="0 0 64 52" class="vlab-logo-svg" aria-hidden="true">
+              <rect x="14" y="12" width="34" height="24" rx="3" fill="none" stroke="#3898c5" stroke-width="2.5"></rect>
+              <path d="M10 38 H52 L48 43 H14 Z" fill="#88c440"></path>
+              <path d="M21 6 H29 V14 L36 28 C37 30 35.5 32 33 32 H17 C14.5 32 13 30 14 28 L21 14 Z" fill="#88c440" stroke="#ffffff" stroke-width="1.5"></path>
+              <circle cx="25" cy="24" r="3.6" fill="#ffffff"></circle>
+              <circle cx="25" cy="24" r="1.5" fill="#88c440"></circle>
+            </svg>
+            <div class="vlab-brand-text">
+              <div class="vlab-brand-title">
+                <span class="vlab-brand-blue">Virtual</span>
+                <span class="vlab-brand-green">Labs</span>
+              </div>
+              <div class="vlab-brand-sub">An MoE Govt of India Initiative</div>
+            </div>
+          </div>
+
+          <div class="vlab-header-badge">
+            <span class="status-dot"></span>
+            Interactive 3D Virtual Lab (Offline Ready)
+          </div>
+        </div>
+
+        <!-- Signature Orange Accent Bar -->
+        <div class="vlab-orange-bar"></div>
+      </header>
+
+      <!-- Breadcrumb & Experiment Title Header -->
+      <div class="no-print vlab-subbar">
+        <nav aria-label="Breadcrumb" class="vlab-breadcrumb">
+          <span>Physical Sciences</span>
+          <span class="bc-sep">&rsaquo;</span>
+          <span>Nanoscale &amp; Solar Physics</span>
+          <span class="bc-sep">&rsaquo;</span>
+          <span class="bc-current">Experiments</span>
+        </nav>
+
+        <div class="vlab-title-row">
+          <div class="vlab-module-label" id="active-module-label">
+            Experiment Module &bull; Simulation
+          </div>
+          <h1 class="vlab-experiment-title">
+            Characterization of Quantum Dot Solar Cell
+          </h1>
+        </div>
+      </div>
+
+      <!-- Main Body: Left 8-Tab Sidebar + Content Workspace -->
+      <div class="vlab-body">
+        <aside id="vlab-sidebar" class="no-print vlab-sidebar">
+          <nav aria-label="Experiment Sections" id="sidebar-nav" class="vlab-sidebar-nav"></nav>
+        </aside>
+
+        <main class="vlab-main">
+          <section id="tab-aim" class="tab-panel hidden"></section>
+          <section id="tab-theory" class="tab-panel hidden"></section>
+          <section id="tab-pretest" class="tab-panel hidden"></section>
+          <section id="tab-procedure" class="tab-panel hidden"></section>
+          <section id="tab-simulation" class="tab-panel"></section>
+          <section id="tab-posttest" class="tab-panel hidden"></section>
+          <section id="tab-references" class="tab-panel hidden"></section>
+          <section id="tab-feedback" class="tab-panel hidden"></section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Local Non-Module Libraries (Work 100% via file:// with Zero Server) -->
+    <script src="assets/three-vendor.js"></script>
+    <script src="assets/katex.min.js"></script>
+    <script src="script.js"></script>
   </body>
 </html>
